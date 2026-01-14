@@ -5,12 +5,10 @@ import Link from "next/link";
 import Pic from "./Pic";
 import { getEmiPlans } from "@/services/emi";
 
-// const interestRates = [
-//   { termMonths: 3, interestRate: "0%" },
-//   { termMonths: 6, interestRate: "5%" },
-//   { termMonths: 9, interestRate: "8%" },
-//   { termMonths: 12, interestRate: "9%" },
-// ];
+interface InterestRate {
+  termMonths: number;
+  interestRate: string;
+}
 
 export default async function page() {
   const user = await getUser();
@@ -20,14 +18,13 @@ export default async function page() {
 
   const emiPlans = await getEmiPlans();
 
-
   //  only one active EMI config
   const activeEmiPlan = emiPlans?.data?.find(
     (item: any) => item.isActive === true
   );
 
   //  plans map
-  const interestRates =
+  const interestRates: InterestRate[] =
     activeEmiPlan?.plans?.map((plan: any) => ({
       termMonths: plan.months,
       interestRate: plan.interestRate,
@@ -61,7 +58,7 @@ export default async function page() {
 
             {/* Rates Grid */}
             <div className="grid grid-cols-4 divide-x divide-white/20">
-              {interestRates.map((rate, idx) => (
+              {interestRates.map((rate: InterestRate, idx: number) => (
                 <div
                   key={idx}
                   className="text-center py-8 px-4 hover:bg-white/5 transition-colors"

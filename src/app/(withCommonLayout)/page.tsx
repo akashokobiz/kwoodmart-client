@@ -1,33 +1,10 @@
-// import Banner from "@/components/pages/landing_pages/Banner/Banner";
-// import Category from "@/components/pages/landing_pages/Category/Category";
-
 import React from "react";
-
-// import {
-//   getAllBestSellProduct,
-//   getAllDiscountProduct,
-//   getAllProducts,
-// } from "@/services/products";
-
 import { getCartProducts } from "@/services/cart";
 import NavBar from "@/components/pages/header/NavBar/NavBar";
-
 import { getUser } from "@/services/auth";
-
-// import Newest from "@/components/pages/landing_pages/Newest/Newest";
-
-// import DiscountProduct from "@/components/pages/landing_pages/DiscountProduct/DiscountProduct";
-// import Brand from "@/components/pages/landing_pages/Brand/Brand";
-// import BestSelling from "@/components/pages/landing_pages/BestSelling/BestSelling";
-// import { getAllBrands } from "@/services/brand";
-// import Campaign from "@/components/pages/landing_pages/Campaign/Campaign";
-// import { getCampaign } from "@/services/campaign";
 import { Metadata } from "next";
-import CartSideBar from "@/components/pages/cartSideBar/CartSideBar";
-// import Blogs from "@/components/pages/landing_pages/Blogs/Blogs";
 import Banner2 from "@/components/pages/landing_pages/Banner/Banner2";
 import SignatureCollections from "@/components/pages/landing_pages/SignatureCollections/SignatureCollections";
-// import BeforeAfterSection from "@/components/pages/landing_pages/BeforeAfterSection/BeforeAfterSection";
 import WhyChooseUs from "@/components/pages/landing_pages/whyChooseUs/WhyChooseUs";
 // import FurnitureProducts from "@/components/pages/landing_pages/whyChooseUs/WhyChooseUs";
 import NewArrivals from "@/components/pages/landing_pages/NewArrivals/NewArrivals";

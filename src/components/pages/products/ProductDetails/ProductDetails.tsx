@@ -12,7 +12,6 @@ import { getUser } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { useAnimation } from "framer-motion";
 import Link from "next/link";
-import { addToQuote } from "@/services/getQuote";
 
 interface Props {
   product: TProduct;
@@ -24,17 +23,12 @@ interface Props {
 
 const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
   const [count, setCount] = useState(1);
-  const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
-  const [level, setLevel] = useState<string | null>(null);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedLevel] = useState<string | null>(null);
+  const [selectedColor] = useState<string | null>(null);
   const [emiMonths, setEmiMonths] = useState<number | null>(null);
   // ADD THESE NEW STATES
   const [accordionOpen, setAccordionOpen] = useState<string | null>(null);
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
-
-  const [selectedMaterials, setSelectedMaterials] = useState<any[]>([]);
-  const [materialNote, setMaterialNote] = useState("");
-  const [isMaterialOtherSelected, setIsMaterialOtherSelected] = useState(false);
 
   const [selectedFabrics, setSelectedFabrics] = useState<any[]>([]);
   const [fabricNote, setFabricNote] = useState("");
@@ -52,7 +46,6 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
   const [setNote, setSetNote] = useState("");
   const [isSetOtherSelected, setIsSetOtherSelected] = useState(false);
 
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
   const controls = useAnimation();
 
@@ -73,7 +66,6 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
     _id,
     productId,
     // ADD THESE
-    materials,
     fabrics,
     colors,
     sizes,
@@ -181,15 +173,9 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
     {} as Record<number, number>
   );
 
-  const interestPercent = emiMonths ? interestRates[emiMonths] ?? 0 : 0;
-  const interestDecimal = interestPercent / 100;
-  const totalPayable = emiMonths
-    ? currentPrice * (1 + interestDecimal)
-    : 0;
+  // const interestPercent = emiMonths ? interestRates[emiMonths] ?? 0 : 0;
+  // const interestDecimal = interestPercent / 100;
 
-  const monthlyPayment = emiMonths
-    ? totalPayable / emiMonths
-    : 0;
 
 
   // Calculate discount percentage
@@ -198,78 +184,77 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
       ? Math.round(((currentMrpPrice - currentPrice) / currentMrpPrice) * 100)
       : 0;
 
-  const handleAddToCart = async () => {
-    const user = await getUser();
-    setLoading(true);
-    if (!user) {
-      toast.error("Please login to add product to cart.");
-      router.push("/login");
-      return;
-    }
-    if (
-      (inventoryType === "levelInventory" ||
-        inventoryType === "colorLevelInventory") &&
-      !selectedLevel
-    ) {
 
-      setLoading(false);
-      return;
-    }
+  // const handleAddToCart = async () => {
 
-    if (
-      (inventoryType === "colorLevelInventory" ||
-        inventoryType === "colorInventory") &&
-      !selectedColor
-    ) {
+  //   const user = await getUser();
 
-      setLoading(false);
-      return;
-    }
-    try {
-      controls.set({ x: 0, y: 0, scale: 1 });
-      const product: {
-        quantity: number;
-        productRef: string;
-        userRef: string | undefined;
-        inventoryRef?: string | null;
-      } = {
-        quantity: count,
-        productRef: _id,
-        userRef: user?.id,
-      };
+  //   if (!user) {
+  //     toast.error("Please login to add product to cart.");
+  //     router.push("/login");
+  //     return;
+  //   }
+  //   if (
+  //     (inventoryType === "levelInventory" ||
+  //       inventoryType === "colorLevelInventory") &&
+  //     !selectedLevel
+  //   ) {
 
-      if (inventoryType === "inventory") {
-        product.inventoryRef = Array.isArray(inventoryRef)
-          ? inventoryRef[0]._id
-          : undefined;
-      } else if (inventoryType === "levelInventory") {
-        product.inventoryRef = selectedLevel;
-      } else if (inventoryType === "colorInventory") {
-        product.inventoryRef = selectedColor;
-      } else if (inventoryType === "colorLevelInventory") {
-        product.inventoryRef = selectedColor;
-      }
+  //     return;
+  //   }
 
-      await addToCart(product);
-      toast.success("Product added to cart!");
+  //   if (
+  //     (inventoryType === "colorLevelInventory" ||
+  //       inventoryType === "colorInventory") &&
+  //     !selectedColor
+  //   ) {
 
-      controls.start({
-        scale: 0.01,
-        x: 1200,
-        y: -200,
-        transition: { duration: 0.6, ease: "easeInOut" },
-      });
+  //     return;
+  //   }
+  //   try {
+  //     controls.set({ x: 0, y: 0, scale: 1 });
+  //     const product: {
+  //       quantity: number;
+  //       productRef: string;
+  //       userRef: string | undefined;
+  //       inventoryRef?: string | null;
+  //     } = {
+  //       quantity: count,
+  //       productRef: _id,
+  //       userRef: user?.id,
+  //     };
 
-      setTimeout(() => {
-        controls.set({ x: 10, scale: 0 });
-      }, 1000);
-    } catch (err) {
-      console.error("Failed to add to cart:", err);
-      toast.error("Failed to add product to cart.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     if (inventoryType === "inventory") {
+  //       product.inventoryRef = Array.isArray(inventoryRef)
+  //         ? inventoryRef[0]._id
+  //         : undefined;
+  //     } else if (inventoryType === "levelInventory") {
+  //       product.inventoryRef = selectedLevel;
+  //     } else if (inventoryType === "colorInventory") {
+  //       product.inventoryRef = selectedColor;
+  //     } else if (inventoryType === "colorLevelInventory") {
+  //       product.inventoryRef = selectedColor;
+  //     }
+
+  //     await addToCart(product);
+  //     toast.success("Product added to cart!");
+
+  //     controls.start({
+  //       scale: 0.01,
+  //       x: 1200,
+  //       y: -200,
+  //       transition: { duration: 0.6, ease: "easeInOut" },
+  //     });
+
+  //     setTimeout(() => {
+  //       controls.set({ x: 10, scale: 0 });
+  //     }, 1000);
+  //   } catch (err) {
+  //     console.error("Failed to add to cart:", err);
+  //     toast.error("Failed to add product to cart.");
+  //   } finally {
+  //   }
+  // };
 
 
   //  FIXED IMAGE DISPLAY FUNCTION
@@ -279,15 +264,10 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
       return apiBaseUrl + (img.startsWith("/") ? img : "/" + img);
     };
 
-    const lastMaterial = selectedMaterials[selectedMaterials.length - 1];
     const lastFabric = selectedFabrics[selectedFabrics.length - 1];
     const lastColor = selectedColors[selectedColors.length - 1];
     const lastSize = selectedSizes[selectedSizes.length - 1];
     const lastSet = selectedSets[selectedSets.length - 1];
-
-    if (lastMaterial?.images?.length) {
-      return lastMaterial.images.map(formatImageUrl);
-    }
 
     if (lastFabric?.images?.length) {
       return lastFabric.images.map(formatImageUrl);
@@ -434,99 +414,9 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
               </div>
             </div>
 
-            {/* Fabric, Material, Color, Size, Set Accordion */}
+            {/* Fabric, Color, Size, Set Accordion */}
 
             <div className="space-y-2 ">
-              {/* Material Accordion */}
-              {(materials?.length ?? 0) > 0 && (
-                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                  <button
-                    onClick={() =>
-                      setAccordionOpen(accordionOpen === "material" ? null : "material")
-                    }
-                    className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gray-100 rounded flex items-center justify-center">
-                        <span className="text-lg">🧵</span>
-                      </div>
-                      <div className="text-left">
-                        <p className="font-bold text-[#262626]">Material</p>
-                      </div>
-                    </div>
-                    <svg
-                      className={`w-5 h-5 transition-transform ${accordionOpen === "material" ? "rotate-180" : ""
-                        }`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-
-                  {accordionOpen === "material" && (
-                    <div className="p-4 pt-0 border-t space-y-2">
-                      {materials.map((material: any, index: number) => {
-                        const isSelected = selectedMaterials.some(
-                          (m) => m._id === material._id
-                        );
-
-                        return (
-                          <div key={index}>
-                            <button
-                              onClick={() =>
-                                toggleSelect(material, selectedMaterials, setSelectedMaterials)
-                              }
-                              className={`mt-4 w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all cursor-pointer ${isSelected
-                                ? "border-[#D4A373] bg-[#D4A373]/5"
-                                : "border-gray-200 hover:border-[#D4A373]/50"
-                                }`}
-                            >
-                              <span className="font-medium text-sm">
-                                {material.name}
-                              </span>
-                              {isSelected && (
-                                <span className="text-[#D4A373] font-bold">✓</span>
-                              )}
-                            </button>
-                          </div>
-                        );
-                      })}
-
-                      {/* Other option */}
-                      <button
-                        onClick={() => setIsMaterialOtherSelected(!isMaterialOtherSelected)}
-                        className={`mt-4 w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all cursor-pointer ${isMaterialOtherSelected
-                          ? "border-[#D4A373] bg-[#D4A373]/5"
-                          : "border-gray-200 hover:border-[#D4A373]/50"
-                          }`}
-                      >
-                        <span className="font-medium text-sm">Other</span>
-                        {isMaterialOtherSelected && (
-                          <span className="text-[#D4A373] font-bold">✓</span>
-                        )}
-                      </button>
-
-                      {isMaterialOtherSelected && (
-                        <div className="mt-2">
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            ✍️ Your Choice
-                          </label>
-                          <textarea
-                            value={materialNote}
-                            onChange={(e) => setMaterialNote(e.target.value)}
-                            placeholder="Enter material details..."
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#D4A373]"
-                            rows={1}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
               {/* Fabric Accordion */}
               {(fabrics?.length ?? 0) > 0 && (
                 <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -994,7 +884,7 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
                       </p>
                       <p className="text-3xl font-black text-[#D4A373] flex items-center gap-1">
                         <span className="text-xl">৳</span>
-                        <span>{monthlyPayment?.toFixed(2)}</span>
+                        <span>{emiMonths ? ((currentPrice + (currentPrice * (emiPlans?.find(plan => plan.months === emiMonths)?.interestRate || 0)) / 100) / emiMonths).toFixed(2) : '0.00'}</span>
                       </p>
                     </div>
                     <div className="space-y-2">
@@ -1003,7 +893,7 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
                       </p>
                       <p className="text-3xl font-black text-[#262626] flex items-center gap-1">
                         <span className="text-xl">৳</span>
-                        <span>{totalPayable?.toFixed(2)}</span>
+                        <span>{emiMonths ? (currentPrice * (1 + (emiMonths ? interestRates[emiMonths] ?? 0 : 0) / 100)).toFixed(2) : '0.00'}</span>
                       </p>
                     </div>
                   </div>
@@ -1046,19 +936,6 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
                 </div>
 
                 {/* Action Buttons */}
-                {/* {
-                  product.price ? (
-                    <div className="flex-1 flex flex-col sm:flex-row gap-3 w-full">
-                      <button
-                        onClick={handleAddToCart}
-                        disabled={loading}
-                        className="cursor-pointer flex-1 bg-[#D4A373] hover:bg-[#CCD5AE] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2 px-6 py-4 font-bold text-base rounded-lg text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                      >
-                        <FiPlus className="text-xl" />
-                        <span>{loading ? "Adding..." : "Add To Cart"}</span>
-                      </button>
-                    </div>
-                  ) : ( */}
                 <div>
                   <Link href={{
                     pathname: "/quote",
@@ -1068,10 +945,6 @@ const ProductDetails: React.FC<Props> = ({ product, emiPlans = [] }) => {
                       // price: currentPrice,
 
                       productId: productId,
-
-                      material: selectedMaterials.map(m => m.materialName).join(', ') || "",
-
-                      materialNote: materialNote,
 
                       //  Multiple fabrics - comma separated
                       fabrics: selectedFabrics.map(f => f.colorName).join(', ') || "",

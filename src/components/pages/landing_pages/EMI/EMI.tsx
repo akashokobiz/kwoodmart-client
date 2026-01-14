@@ -12,7 +12,7 @@ import E1 from "../../../../assets/emi/E5.jpg";
 //     { termMonths: 12, interestRate: 9 },
 // ];
 
-export default function EMI({ emiPlans }: { emiPlans: any[] }) {
+export default function EMI({ emiPlans }: { emiPlans: any }) {
 
     // =======================
     // Variants for Animation
@@ -144,7 +144,7 @@ export default function EMI({ emiPlans }: { emiPlans: any[] }) {
                         </motion.h4>
 
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            {interestRates.map((rate, idx) => (
+                            {interestRates.map((rate: any, idx: number) => (
                                 <motion.div
                                     key={idx}
                                     className="text-center p-4 rounded-lg transition-all bg-white"

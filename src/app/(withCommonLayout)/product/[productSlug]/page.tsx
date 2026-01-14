@@ -36,21 +36,10 @@ const Page = async ({ params }: PageProps) => {
 
   const emiPlans = await getEmiPlans();
 
-
   //  only one active EMI config
   const activeEmiPlan = emiPlans?.data?.find(
     (item: any) => item.isActive === true
   );
-
-  // Debug: Check actual data structure
-
-  //  plans map
-  const interestRates =
-    activeEmiPlan?.plans?.map((plan: any) => ({
-      termMonths: plan.months,
-      interestRate: plan.interestRate,
-    })) || [];
-
 
   return (
     <div>
